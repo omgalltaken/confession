@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For Ronalyn 📖</title>
+<style>
+  :root{
+    --pink:#ff5f87;
+    --pink2:#ffd6e7;
+    --paper:#fffdf8;
+    --ink:#34313a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; padding:22px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 10% 10%,#ffd6e7,transparent 28%),
+      radial-gradient(circle at 90% 90%,#d9f7ff,transparent 28%),
+      linear-gradient(135deg,#fff,#f6f4ff);
+  }
+
+  .book-wrap{width:min(900px,100%); text-align:center}
+  .title{margin-bottom:14px}
+  .title h1{margin:0;font-size:30px}
+  .title p{margin:5px 0;color:#777}
+
+  .book{
+    position:relative;
+    width:min(820px,100%);
+    height:560px;
+    margin:auto;
+    perspective:1800px;
+    filter:drop-shadow(0 18px 25px #00000020);
+  }
+
+  .page{
+    position:absolute;
+    inset:0;
+    background:var(--paper);
+    border-radius:8px 16px 16px 8px;
+    overflow:hidden;
+    transform-origin:left center;
+    transition:transform .8s cubic-bezier(.65,.05,.36,1);
+    backface-visibility:hidden;
+    border-left:1px solid #eee;
+  }
+
+  /* Page stack */
+  .page:nth-child(1){z-index:5}
+  .page:nth-child(2){z-index:4}
+  .page:nth-child(3){z-index:3}
+  .page:nth-child(4){z-index:2}
+  .page:nth-child(5){z-index:1}
+
+  .page.flipped{
+    transform:rotateY(-180deg);
+  }
+
+  .page-inner{
+    height:100%;
+    display:grid;
+    grid-template-columns:52% 48%;
+  }
+
+  .photo-side{
+    padding:25px;
+    background:linear-gradient(135deg,#fff7fa,#fff);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .photo-frame{
+    width:100%;
+    max-width:370px;
+    aspect-ratio:1/1;
+    padding:10px;
+    background:white;
+    box-shadow:0 7px 20px #00000016;
+    transform:rotate(-2deg);
+  }
+
+  .photo-frame img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+
+  .text-side{
+    padding:42px 38px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    text-align:left;
+  }
+
+  .page-number{
+    position:absolute;
+    bottom:15px;
+    right:22px;
+    color:#aaa;
+    font-size:12px;
+  }
+
+  .tag{
+    display:inline-block;
+    align-self:flex-start;
+    padding:6px 11px;
+    border-radius:999px;
+    background:#ffe2ec;
+    color:#c53b63;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:13px;
+  }
+
+  .text-side h2{margin:0 0 10px;font-size:28px}
+  .text-side p{line-height:1.7;margin:0 0 13px}
+  .joke{color:#777;font-size:14px}
+
+  .cover{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    background:linear-gradient(135deg,#ff6b91,#ff9db7);
+    color:white;
+  }
+  .cover-content{padding:35px}
+  .cover h2{font-size:42px;margin:0 0 12px}
+  .cover p{font-size:17px;opacity:.95}
+  .cover .emoji{font-size:65px}
+
+  .controls{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:12px;
+    margin-top:18px;
+  }
+  button{
+    border:0;
+    border-radius:12px;
+    padding:11px 18px;
+    background:var(--pink);
+    color:white;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 5px 15px #ff5f8725;
+  }
+  button.secondary{
+    background:white;
+    color:var(--pink);
+    border:2px solid #ff5f8730;
+  }
+  button:disabled{opacity:.45;cursor:not-allowed}
+  #counter{font-size:13px;color:#777;min-width:80px}
+
+  .hint{margin-top:12px;color:#888;font-size:13px}
+  .audio-note{
+    margin-top:12px;
+    font-size:13px;
+    color:#888;
+    text-align:center;
+  }
+
+  @media(max-width:700px){
+    body{padding:12px}
+    .book{height:680px}
+    .page-inner{grid-template-columns:1fr;grid-template-rows:48% 52%}
+    .photo-side{padding:16px}
+    .photo-frame{max-width:280px}
+    .text-side{padding:22px 25px}
+    .text-side h2{font-size:23px}
+    .text-side p{font-size:14px}
+    .cover h2{font-size:32px}
+  }
+</style>
+</head>
+
+<body>
+<div class="book-wrap">
+
+  <div class="title">
+    <h1>A Very Important Book 👀</h1>
+    <p>Ronalyn, please read responsibly.</p>
+  </div>
+
+  <!--
+    PUT YOUR SOUND FILE IN THE "audio" FOLDER.
+    Recommended filename: michael-heehee.mp3
+    The sound starts automatically when PAGE 3 is opened.
+    -->
+    <audio id="page3Audio" preload="auto">
+      <source src="audio/michael-heehee.mp3" type="audio/mpeg">
+    </audio>
+
+  <div class="book" id="book">
+
+    <!-- COVER -->
+    <section class="page cover">
+      <div class="cover-content">
+        <div class="emoji">📖😂</div>
+        <h2>Hi Ronalyn!</h2>
+        <p>There is something I've been meaning to tell you...</p>
+        <p><b>Turn the page.</b> 👀</p>
+      </div>
+      <span class="page-number">Cover</span>
+    </section>
+
+    <!-- PAGE 1 -->
+    <section class="page">
+      <div class="page-inner">
+        <div class="photo-side">
+          <div class="photo-frame">
+            <img src="images/1.jpg" alt="Funny photo 1">
+          </div>
+        </div>
+        <div class="text-side">
+          <span class="tag">PAGE 1</span>
+          <h2>Hi Ronalyn 👀</h2>
+          <p>
+            Dugay na ko ni gi-luom, maem.
+            Pero deep in my heart, I've always wanted to say this...
+          </p>
+          <p class="joke">
+            Kabalo ka, pila na ka days nga gi-practice nako ni sa akong utok.
+            Murag defense sa thesis, pero ang panel kay ako ra gihapon. 😭
+          </p>
+        </div>
+      </div>
+      <span class="page-number">1</span>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section class="page">
+      <div class="page-inner">
+        <div class="photo-side">
+          <div class="photo-frame">
+            <img src="images/2.jpg" alt="Funny photo 2">
+          </div>
+        </div>
+        <div class="text-side">
+          <span class="tag">PAGE 2</span>
+          <h2>I've always wondered...</h2>
+          <p>
+            Unsay naa nimo nganong usahay makapahunahuna man ko nimo
+            bisag wala kay gibuhat? Grabeha, unfair. 😂
+          </p>
+          <p class="joke">
+            Murag Wi-Fi ba. Dili makita pero pirme naa sa hunahuna.
+            Unya kung mawala, mangita dayon. Hahahaha.
+          </p>
+        </div>
+      </div>
+      <span class="page-number">2</span>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section class="page">
+      <div class="page-inner">
+        <div class="photo-side">
+          <div class="photo-frame">
+            <img src="images/3.jpg" alt="Funny photo 3">
+          </div>
+        </div>
+        <div class="text-side">
+          <span class="tag">PAGE 3</span>
+          <h2>Okay... here's the truth.</h2>
+          <p>
+            Hee.... heee... mura kag Michael Jackson.
+          </p>
+          <p>
+            Hahahahahaha 😭
+          </p>
+          <p class="joke">
+            Mao ra gyud to akong gi-luom nga confession.
+            Expectation: sweet romantic moment.
+            Reality: Michael Jackson comparison. 💀
+          </p>
+        </div>
+      </div>
+      <span class="page-number">3</span>
+    </section>
+
+    <!-- PAGE 4 -->
+    <section class="page">
+      <div class="page-inner">
+        <div class="photo-side">
+          <div class="photo-frame">
+            <img src="images/4.jpg" alt="Funny photo 4">
+          </div>
+        </div>
+        <div class="text-side">
+          <span class="tag">FINAL PAGE</span>
+          <h2>HAHAHAHA GOT YOU 😭</h2>
+          <p>
+            Mao ra to, Ronalyn.
+            Ayaw ko kasukli. Nag-effort baya ko ani. 😂
+          </p>
+          <p>
+            Thank you for reading my very serious and completely
+            emotionally mature confession.
+          </p>
+          <p class="joke">
+            Pwede na ni pang-National Bookstore? Hahahaha.
+            The End. ❤️
+          </p>
+        </div>
+      </div>
+      <span class="page-number">4</span>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <button class="secondary" id="prevBtn">← Previous</button>
+    <span id="counter">Cover / 4</span>
+    <button id="nextBtn">Next →</button>
+  </div>
+
+  <div class="audio-note">
+    🔊 The soundtrack is triggered when Page 3 opens.
+  </div>
+
+  <div class="hint">
+    You can replace the 4 images in the <b>images</b> folder with your own.
+  </div>
+
+</div>
+
+<script>
+const pages = [...document.querySelectorAll(".page")];
+const nextBtn = document.getElementById("nextBtn");
+const prevBtn = document.getElementById("prevBtn");
+const counter = document.getElementById("counter");
+
+let current = 0;
+const page3Audio = document.getElementById("page3Audio");
+
+function updateBook(){
+  pages.forEach((page, index) => {
+    page.classList.toggle("flipped", index < current);
+  });
+
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === pages.length - 1;
+
+  counter.textContent =
+    current === 0 ? "Cover / 4" :
+    `${Math.min(current,4)} / 4`;
+
+  // Page 3 is index 3 because the cover is index 0.
+  if(current === 3){
+    page3Audio.currentTime = 0;
+    page3Audio.play().catch(() => {
+      // Browsers may block playback until the user interacts with the page.
+    });
+  } else {
+    page3Audio.pause();
+    page3Audio.currentTime = 0;
+  }
+}
+
+nextBtn.addEventListener("click", () => {
+  if(current < pages.length - 1){
+    current++;
+    updateBook();
+  }
+});
+
+prevBtn.addEventListener("click", () => {
+  if(current > 0){
+    current--;
+    updateBook();
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if(e.key === "ArrowRight") nextBtn.click();
+  if(e.key === "ArrowLeft") prevBtn.click();
+});
+
+updateBook();
+</script>
+</body>
+</html>
